@@ -1,0 +1,27 @@
+== Physical Plan ==
+*(6) Project [page#80, deg#97, v#329, ((v#329 * 0.15000000000000002) + ((coalesce(s#531, 0.0) + (v#329 * 0.023459587914657375)) * 0.85)) AS rang#550]
++- *(6) SortMergeJoin [page#80], [dst#1], LeftOuter
+   :- *(1) Project [page#80, deg#97, v#329]
+   :  +- *(1) Scan ExistingRDD[page#80,deg#97,v#329,rang#430]
+   +- *(5) Sort [dst#1 ASC NULLS FIRST], false, 0
+      +- *(5) HashAggregate(keys=[dst#1], functions=[sum((rang#537 / cast(deg#535 as double)))])
+         +- Exchange hashpartitioning(dst#1, 64), ENSURE_REQUIREMENTS, [plan_id=479]
+            +- *(4) HashAggregate(keys=[dst#1], functions=[partial_sum((rang#537 / cast(deg#535 as double)))])
+               +- *(4) Project [dst#1, deg#535, rang#537]
+                  +- *(4) SortMergeJoin [src#0], [page#534], Inner
+                     :- *(2) Sort [src#0 ASC NULLS FIRST], false, 0
+                     :  +- *(2) Filter (isnotnull(src#0) AND isnotnull(dst#1))
+                     :     +- InMemoryTableScan [src#0, dst#1], [isnotnull(src#0), isnotnull(dst#1)]
+                     :           +- InMemoryRelation [src#0, dst#1], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                 +- Exchange hashpartitioning(src#0, 64), REPARTITION_BY_NUM, [plan_id=30]
+                     :                    +- *(2) HashAggregate(keys=[src#0, dst#1], functions=[])
+                     :                       +- Exchange hashpartitioning(src#0, dst#1, 64), ENSURE_REQUIREMENTS, [plan_id=26]
+                     :                          +- *(1) HashAggregate(keys=[src#0, dst#1], functions=[])
+                     :                             +- *(1) ColumnarToRow
+                     :                                +- FileScan parquet [src#0,dst#1] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank_projet/2008/parquet/liens], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:int,dst:int>
+                     +- *(3) Project [page#534, deg#535, rang#537]
+                        +- *(3) Filter isnotnull(page#534)
+                           +- *(3) Scan ExistingRDD[page#534,deg#535,v#536,rang#537]
+
+
+
