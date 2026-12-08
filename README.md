@@ -1,6 +1,6 @@
 # PageRank et PageRank personnalisé sur Wikipédia (2018) avec Spark
  
-### Réalisé par Kathleen MARTHE, Georgette AGBENSA, Aliman ASSAWA
+### Réalisé par Kathleen MARTHE
  
 ## En bref
  
